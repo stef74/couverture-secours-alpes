@@ -15,4 +15,4 @@ La commande recense les fichiers et change la version ; sans elle, les télépho
 
 Données théoriques et indicatives, sans garantie d'exactitude ni de mise à jour. Projet personnel, sans lien avec les services de secours, fourni en l'état : son auteur n'est pas responsable de l'usage qui en est fait. Ne pas s'y fier seul pour sa sécurité.
 
-Sources : ARCEP, OFCOM, AGCOM, RTR, ANFR, OpenStreetMap, Copernicus. Fonds © IGN, © swisstopo, © OpenTopoMap (CC-BY-SA). Leaflet (BSD-2), Barlow et IBM Plex Mono (OFL).
+Sources : ARCEP, OFCOM, AGCOM, RTR, ANFR, OpenStreetMap, Copernicus, TINITALY 1.1 (INGV, CC BY 4.0), ESA WorldCover 2021 (CC BY 4.0). Fonds © IGN, © swisstopo, © OpenTopoMap (CC-BY-SA). Leaflet (BSD-2), Barlow et IBM Plex Mono (OFL).
