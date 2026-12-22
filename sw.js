@@ -1,5 +1,5 @@
 // Coque de l'application en cache ; les cartes des zones sont gérées par hors-ligne.js (cache « zones »).
-const VERSION = '4a9c5b0100';   // remplacé par outils/generer.mjs
+const VERSION = '6385ae9843';   // remplacé par outils/generer.mjs
 const COQUE = 'coque-' + VERSION, ZONES = 'zones';
 const FICHIERS = ["index.html","hors-ligne.js","fichiers.js","zones.js","relais_osm.js","manifest.webmanifest","vendor/leaflet.js","polices/barlow-condensed-latin-500-normal.woff2","polices/barlow-condensed-latin-600-normal.woff2","polices/barlow-latin-400-normal.woff2","polices/barlow-latin-500-normal.woff2","polices/barlow-latin-600-normal.woff2","polices/ibm-plex-mono-latin-400-normal.woff2","polices/ibm-plex-mono-latin-500-normal.woff2","icones/180.png","icones/192.png","icones/512-plein.png","icones/512.png"];     // remplacé par outils/generer.mjs
 

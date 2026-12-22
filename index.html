@@ -782,6 +782,9 @@ td.b{color:var(--balise);font-weight:600}
 .hl li button.p{background:var(--fg);color:var(--bg)}
 .hl li button:disabled{opacity:.4;cursor:default}
 .hl progress{flex:1 1 100%;width:100%;height:6px;accent-color:var(--tel)}
+.avert{font-size:.9rem;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--lim);border-radius:8px}
+.avert summary{cursor:pointer;min-height:44px;box-sizing:border-box;padding:10px 14px}
+.avert p{margin:0;padding:0 14px 10px;max-width:85ch}
 .geomsg[hidden]{display:none}
 .geomsg{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:1000;background:var(--fg);color:var(--bg);font:500 .82rem var(--f-body);padding:6px 10px;border-radius:6px;max-width:80%;text-align:center;pointer-events:none}
 @media (max-width:600px){
@@ -816,6 +819,11 @@ td.b{color:var(--balise);font-weight:600}
     </details>
   </div>
   <button type="button" class="ici" id="ici" aria-live="polite" hidden></button>
+  <details class="avert">
+    <summary><b>Données indicatives, sans garantie.</b> Ne pas s'y fier seul pour sa sécurité.</summary>
+    <p>Les couvertures affichées sont théoriques : elles viennent des cartes des opérateurs et d'un calcul radio simplifié, par mailles de 250 m. Elles peuvent être fausses, incomplètes ou périmées, et la réception réelle dépend du terrain, de la météo, de l'appareil et de l'état des relais. La position GPS peut aussi être imprécise.</p>
+    <p>Cette application est un projet personnel, sans lien avec les services de secours, les opérateurs ou les gestionnaires de relais. Elle est fournie en l'état, sans aucune garantie. Son auteur n'est pas responsable de l'usage qui en est fait ni de ses conséquences. Chacun reste responsable de sa préparation et de ses moyens d'alerte : en prévoir toujours plusieurs.</p>
+  </details>
 
   <div class="haut">
     <div>

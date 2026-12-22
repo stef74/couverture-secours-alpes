@@ -11,6 +11,8 @@ Après toute modification du site ou des données :
 
 La commande recense les fichiers et change la version ; sans elle, les téléphones gardent l'ancienne. Elle signale les fichiers manquants : une zone incomplète n'est pas proposée au téléchargement.
 
-Couverture théorique : ne jamais compter dessus pour sa sécurité.
+## Avertissement
+
+Données théoriques et indicatives, sans garantie d'exactitude ni de mise à jour. Projet personnel, sans lien avec les services de secours, fourni en l'état : son auteur n'est pas responsable de l'usage qui en est fait. Ne pas s'y fier seul pour sa sécurité.
 
 Sources : ARCEP, OFCOM, AGCOM, RTR, ANFR, OpenStreetMap, Copernicus. Fonds © IGN, © swisstopo, © OpenTopoMap (CC-BY-SA). Leaflet (BSD-2), Barlow et IBM Plex Mono (OFL).
