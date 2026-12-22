@@ -1,0 +1,1403 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Couverture secours Alpes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/192.png">
+<link rel="apple-touch-icon" href="icones/180.png">
+<meta name="apple-mobile-web-app-title" content="Secours">
+<meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161c" media="(prefers-color-scheme: dark)">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(polices/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(polices/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(polices/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(polices/barlow-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(polices/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(polices/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(polices/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+
+html{box-sizing:border-box;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+img{max-width:100%}
+[hidden]{display:none!important}
+/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: url(images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: url(images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: url(images/marker-icon.png);
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+
+/* Layout : carte plein cadre avec un bandeau de commandes au-dessus ; la légende suit le calque choisi */
+:root{
+  --bg:#f2f4f6; --surface:#fff; --fg:#17212b; --muted:#5d6a77; --line:#d6dde4;
+  --tel:#2f8f5b; --lim:#d6a01e; --gra:#2563a8; --gra2:#6ea0e1; --e:#7a4fb8; --balise:#c82828; --zone:#d3dbe3;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#10161c;--surface:#18212a;--fg:#e6ecf1;--muted:#98a6b3;--line:#2a3642;--zone:#425263;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161c;--surface:#18212a;--fg:#e6ecf1;--muted:#98a6b3;--line:#2a3642;--zone:#425263;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--f-display);font-weight:600;font-size:2.2rem;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:600;font-size:1.35rem;margin:0}
+.lead{color:var(--muted);margin:4px 0 0;max-width:80ch}
+.barre{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{font:500 .9rem var(--f-body);border:0;background:transparent;color:var(--fg);padding:7px 12px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.seg button:focus-visible,.chk input:focus-visible{outline:2px solid var(--gra);outline-offset:2px}
+.chk{display:flex;gap:6px;align-items:center;font-size:.9rem;color:var(--muted);cursor:pointer}
+#carte{height:min(72vh,820px);min-height:360px;border:1px solid var(--line);border-radius:8px;background:#e9edf0}
+.leaflet-container{font-family:var(--f-body)}
+.leaflet-image-layer.px{image-rendering:pixelated}
+.legende{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--muted)}
+.legende i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.st{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;border-left:4px solid var(--c)}
+.st b{display:block;font-family:var(--f-display);font-size:1.7rem;line-height:1;font-variant-numeric:tabular-nums}
+.st span{font-size:.82rem;color:var(--muted)}
+.pop{font:400 13px/1.45 var(--f-body);min-width:220px}
+.pop .v{display:inline-block;color:#fff;border-radius:999px;padding:1px 8px;font-weight:600;font-size:12px;margin:2px 0 4px;background:var(--c)}
+.pop dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:0}
+.pop dt{color:#5d6a77}.pop dd{margin:0}
+.pop .rl-t{margin:8px 0 2px;font-weight:600}
+.pop ol.rl{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:4px}
+.pop .rtag{display:inline-block;border:1px solid var(--c);color:var(--c);border-radius:4px;padding:0 5px;font-size:11px;font-weight:600}
+.pop .rl-d{color:#5d6a77;font-size:12px}
+.pop .sw{display:inline-block;width:11px;height:11px;border-radius:2px;background:var(--s);margin-right:5px;vertical-align:-1px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.methode{font-size:.88rem;color:var(--muted)}.methode summary{cursor:pointer;font-weight:600;color:var(--fg)}.methode ol{padding-left:1.2rem;display:flex;flex-direction:column;gap:4px;max-width:85ch}
+.tri{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid var(--gra);filter:drop-shadow(0 0 1px #fff)}
+.rond{width:10px;height:10px;border-radius:50%;background:var(--e);border:2px solid #fff}
+.notes{margin:0;padding-left:1.1rem;color:var(--muted);font-size:.9rem;display:flex;flex-direction:column;gap:4px;max-width:85ch}
+.small{font-size:.82rem;color:var(--muted)}
+
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px}
+.mini svg{display:block;width:100%;height:auto}
+.haut{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+.haut .droite{display:flex;flex-direction:column;gap:12px}
+.haut .stats{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+@media (max-width:720px){.haut{grid-template-columns:1fr}.mini{max-width:360px}}
+.mini path{fill:var(--zone);stroke:var(--surface);stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .12s}
+.mini g.z:hover path,.mini g.z:focus-visible path{fill:var(--gra2)}
+.mini g.z[aria-pressed="true"] path{fill:var(--gra)}
+.mini g.z{outline:none}
+.mini text{font:600 34px var(--f-body);fill:var(--fg);pointer-events:none;paint-order:stroke;stroke:var(--surface);stroke-width:8px;stroke-linejoin:round}
+.mini g.z[aria-pressed="true"] text{fill:#fff;stroke:var(--gra)}
+.mini .pays{font:500 24px var(--f-mono);fill:var(--muted);stroke:none;letter-spacing:.08em}
+.zsel{font:500 .95rem var(--f-body);padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);max-width:100%}
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.88rem}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font:500 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td button{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;text-align:left}
+td.b{color:var(--balise);font-weight:600}
+.geoloc a{display:flex!important;align-items:center;justify-content:center}
+.geoloc svg{width:17px;height:17px}
+.geoloc a.att{opacity:.5}
+.geosaisie{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:1000;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:min(340px,90%);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.geosaisie[hidden]{display:none}
+.geosaisie .geot{flex:1 1 100%;font-size:.8rem;color:var(--muted)}
+.geosaisie input{flex:1;min-width:0;font:500 .95rem var(--f-mono);padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.geosaisie button{font:600 .85rem var(--f-body);border:1px solid var(--line);border-radius:6px;padding:5px 10px;background:var(--fg);color:var(--bg);cursor:pointer}
+.geosaisie button.x{background:transparent;color:var(--muted);border:0;padding:5px 6px}
+.geoloc a[aria-pressed="true"]{background:#1a73e8;color:#fff}
+.geoloc a.libre{background:#fff;color:#1a73e8}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.gros{font:600 1rem var(--f-body);min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);cursor:pointer}
+.gros[aria-pressed="true"]{background:#1a73e8;border-color:#1a73e8;color:#fff}
+.ici{display:block;width:100%;box-sizing:border-box;text-align:left;font:400 .95rem/1.4 var(--f-body);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-left:6px solid var(--c,var(--muted));border-radius:8px;padding:10px 14px;cursor:pointer}
+.ici b{display:block;font:600 1.5rem/1.15 var(--f-display)}
+.ici span{color:var(--muted)}
+.ici .alerte{display:block;color:var(--balise);font-weight:600}
+.hl{flex:1 1 260px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.hl summary{cursor:pointer;font-weight:600;min-height:44px;box-sizing:border-box;padding:10px 14px}
+.hl p{margin:0;padding:0 14px 10px}
+.hl ul{list-style:none;margin:0;padding:0}
+.hl li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 14px;border-top:1px solid var(--line)}
+.hl li>div{flex:1;min-width:0}
+.hl li small{display:block;color:var(--muted)}
+.hl li small.ok{color:var(--tel);font-weight:600}
+.hl li button{font:600 .88rem var(--f-body);min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--fg);cursor:pointer}
+.hl li button.p{background:var(--fg);color:var(--bg)}
+.hl li button:disabled{opacity:.4;cursor:default}
+.hl progress{flex:1 1 100%;width:100%;height:6px;accent-color:var(--tel)}
+.geomsg[hidden]{display:none}
+.geomsg{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:1000;background:var(--fg);color:var(--bg);font:500 .82rem var(--f-body);padding:6px 10px;border-radius:6px;max-width:80%;text-align:center;pointer-events:none}
+@media (max-width:600px){
+  .leaflet-popup-content{margin:8px 22px 8px 10px;font-size:12px}
+  .leaflet-popup-content-wrapper{border-radius:8px}
+  .leaflet-container a.leaflet-popup-close-button{width:22px;height:22px;font-size:18px;line-height:22px}
+  .pop{min-width:0;font-size:12px;line-height:1.3}
+  .pop .v{font-size:11px;padding:0 7px;margin:0 0 3px}
+  .pop dl{gap:0 8px}
+  .pop .pos{display:none}
+  .pop .rl-t{margin:5px 0 1px;font-size:12px}
+  .pop ol.rl{gap:2px;padding-left:1.1rem}
+  .pop .rl-d{font-size:11px}
+  .pop .rtag{font-size:10px;padding:0 3px}
+  .leaflet-tooltip{font-size:11px;padding:3px 6px;white-space:normal;max-width:200px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="titre">Couverture secours</h1>
+    <p class="lead">Avec quoi alerter les secours, maille par maille (250 m) : téléphone, radio GRA, radio canal E ou balise satellite. Une carte par département, canton ou province traversé par les sorties de la saison, limitée au périmètre de la Convention alpine. Cliquer sur la carte pour le détail d'un point.</p>
+  </header>
+
+  <div class="actions">
+    <button type="button" class="gros" id="b-ici" aria-pressed="false">Ma position</button>
+    <details class="hl" id="hl">
+      <summary id="hl-titre">Cartes hors-ligne</summary>
+      <p class="small" id="hl-aide">Télécharger une zone en Wi-Fi avant de partir : la carte, le détail au clic et la position marchent ensuite sans réseau.</p>
+      <ul id="hl-liste"></ul>
+    </details>
+  </div>
+  <button type="button" class="ici" id="ici" aria-live="polite" hidden></button>
+
+  <div class="haut">
+    <div>
+      <div class="mini" id="mini" role="group" aria-label="Choisir la zone sur la minicarte"></div>
+      <p class="small" style="margin:6px 0 0">Cliquer une zone pour l'afficher.</p>
+    </div>
+    <div class="droite">
+      <div class="stats" id="stats"></div>
+
+  <div class="barre">
+    <div class="seg" id="calques" role="group" aria-label="Calque affiché">
+      <button type="button" id="b-alerte" data-c="alerte" aria-pressed="true">Moyen d'alerte</button>
+      <button type="button" id="b-mobile" data-c="mobile" aria-pressed="false">Réseau mobile</button>
+      <button type="button" id="b-gra" data-c="gra" aria-pressed="false">Radio GRA</button>
+      <button type="button" id="b-e" data-c="e" aria-pressed="false">Canal E</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="voile" checked> Atténuer sous 1000 m</label>
+    <label class="chk"><input type="checkbox" id="relais" checked> Relais</label>
+    <label class="chk" title="Au clic, colorer la zone couverte par chaque relais qui passe au point"><input type="checkbox" id="zrel" checked> Zones des relais au clic</label>
+  </div>
+      <div class="legende" id="legende"></div>
+    </div>
+  </div>
+  <p class="small" id="voisins" style="margin:-6px 0 0"></p>
+  <div id="carte" role="region" aria-label="Carte de couverture secours"></div>
+  <p class="small" id="fondtxt">Les relais GRA sont des triangles bleus, les relais canal E des ronds violets (pâles : position approchée ou recalée sur OSM, comptés jusqu'à 5 km). Cliquer un relais pour voir sa zone.</p>
+
+  <section>
+    <h2>Toutes les zones, au-dessus de 1000 m</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Zone</th><th>Itinéraires</th><th>Téléphone</th><th>Réseau limité</th><th>Canal E</th><th>Radio GRA</th><th>Balise</th></tr></thead>
+      <tbody id="tab"></tbody>
+    </table></div>
+    <p class="small">Part du terrain au-dessus de 1000 m pour chaque moyen d'alerte. Itinéraires : nombre d'itinéraires analysés de la saison qui traversent la zone.</p>
+  </section>
+
+  <section>
+    <h2>Comment lire la carte</h2>
+    <ul class="notes">
+      <li>Réseau mobile : couverture théorique de tous les opérateurs, le meilleur d'entre eux, car le 112 passe par n'importe quel réseau. France : ARCEP, voix 2G/3G. Suisse : OFCOM (BAKOM). Italie : AGCOM, 4G. Autriche : RTR. Elle est souvent optimiste au fond des combes.</li>
+      <li>Radio GRA : modèle UIT-R P.1812 (delta-Bullington) et Deygout à 3 arêtes, en gardant la pire des deux pertes, entre une portative 5 W (type Icom IC-F1000S) et chaque relais GRA à moins de 60 km. Relief à 25 m : RGE ALTI (IGN) en France, swissALTI3D en Suisse, Copernicus 30 m ailleurs. Végétation incluse en France (MNS IGN, UIT-R P.833). Probable : au moins 10 dB de marge sur 134 dB ; possible : dans les 10 derniers dB. Calcul pessimiste.</li>
+      <li>Canal E (161,300 MHz, CTCSS 123,0 Hz) : même calcul que le GRA pour les relais à position connue (ANFR en Haute-Savoie, positions corrigées à la main) ; « hauteur supposée » (antenne à 5 m) quand la hauteur manque. Les relais dont la position n'est qu'approchée (Valais, Vallée d'Aoste, Rega) ne permettent pas de calculer le relief : ils comptent jusqu'à 5 km, la portée moyenne mesurée sur les relais calculés (au moins la moitié des points passent dans ce rayon). Au-delà, rien n'est compté.</li><li>Relais canal E hors ANFR (Suisse, Vallée d'Aoste) recalés le 9/12/2026 sur le pylône ou l'antenne télécom OpenStreetMap le plus proche (≤ 3 km) quand le site est identifiable : 13 en confiance haute, 15 moyenne. Sans antenne identifiée, le relais est placé au sommet du même nom (9) ou au col (3). Ces 40 relais sont désormais calculés sur le relief comme les relais ANFR (antenne supposée 5 m) ; 18 restent approchés (portée 5 km). Altitude : tag OSM ele, sinon Copernicus 90 m. Couvertures recalculées le 10/12/2026 (zones Alpes-de-Haute-Provence, Alpes-Maritimes et Cuneo inchangées : aucun relais modifié à moins de 60 km).</li><li>Les réflexions sur les versants ne sont pas modélisées : une liaison peut passer là où la carte dit non. Ne jamais compter dessus.</li>
+      <li>Moyen d'alerte, dans l'ordre : le téléphone ; sans réseau, la radio canal E si un relais passe (radio moins chère, sans adhésion) ; sinon la radio GRA ; sinon la balise satellite. Les calques « Radio GRA » et « Canal E » montrent chaque réseau seul.</li>
+      <li>L'Ain n'a pas de carte : les sorties qui y passent sont dans le Jura, hors du périmètre de la Convention alpine.</li>
+    </ul>
+  </section>
+
+  <details class="methode">
+    <summary>Méthode de calcul</summary>
+    <ol>
+      <li>Ma position : le GPS du téléphone donne un point, la page lit la maille de 250 m qui le contient, avec les mêmes règles que le clic. Au-delà de 250 m d'imprécision, ou si la position date de plus d'une minute, un avertissement s'affiche. La position reste dans le téléphone.</li>
+      <li>Zones des relais au clic : pour chaque relais qui passe au point cliqué (canal E puis GRA, liste du détail), la page colore les mailles où ce relais passe aussi (perte ≤ seuil), une couleur par relais. Calcul fait dans le navigateur à partir des grilles déjà chargées.</li>
+      <li>Une maille couverte par plusieurs de ces relais prend la couleur du relais le moins affaibli. Teinte forte : liaison probable (au moins 10 dB de marge) ; teinte pâle : liaison possible.</li>
+      <li>Clic sur un relais (triangle GRA, rond canal E) : même calcul pour ce seul relais.</li>
+      <li>Relais canal E à position approchée : cercle pointillé de 5 km, sans relief.</li>
+      <li>Limites : chaque maille ne garde que ses 3 meilleurs relais, donc la zone d'un relais peut être tronquée là où 3 autres passent mieux ; seules la zone affichée et ses voisines sont dessinées.</li>
+    </ol>
+  </details>
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="zones.js"></script>
+<script src="relais_osm.js"></script>
+<script src="fichiers.js"></script>
+<script src="hors-ligne.js"></script>
+<script>const PORTEE_E = 5;
+function corrE(g) {
+  const C = window.RELAIS_E_OSM || {};
+  (g.relais_e || []).forEach(r => { const c = C[r.nom]; if (!c || r.conf || (r.anfr && !/^corrigé à la main \(/.test(r.statut || ''))) return;
+    if (c.lat && !r.anfr) { r.lat = c.lat; r.lon = c.lon; }
+    Object.assign(r, {alt: c.alt, conf: c.conf, osm: c.osm || '', cand: c.cand || null, lieu: c.lieu || ''}); });
+  return g;
+}
+const txtE = (r) => r.conf === 'haute' || r.conf === 'moyenne' ? `${r.alt} m · position OSM (confiance ${r.conf})` + (r.anfr ? ', relief calculé, antenne supposée 5 m' : `, portée ${PORTEE_E} km`)
+  : r.conf === 'sommet' || r.conf === 'col' ? `${r.alt} m · placé au ${r.conf} (${r.lieu}), position exacte inconnue` + (r.anfr ? ', relief calculé, antenne supposée 5 m' : `, portée ${PORTEE_E} km`)
+  : r.anfr ? (/^ANFR/.test(r.statut || '') ? `position ANFR, antenne ${r.h_antenne} m` : 'position corrigée à la main' + (r.h_antenne ? `, antenne ${r.h_antenne} m` : ', antenne supposée 5 m')) + (r.alt ? ` · ${r.alt} m` : '')
+  : (r.alt ? `~${r.alt} m · ` : '') + 'position approchée' + (r.cand ? ' (candidat OSM peu sûr)' : '') + `, portée ${PORTEE_E} km`;
+</script>
+<script>
+(function(){
+  const Z = window.ZONES || [];
+  Z.forEach(z => { z.vrai = z.contour; });   // la minicarte décale certains contours : garder les vrais pour la carte
+  const R = 6378137, ix = (lon) => R * lon * Math.PI / 180, iy = (lat) => R * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+  const lon = (x) => x / R * 180 / Math.PI, lat = (y) => (2 * Math.atan(Math.exp(y / R)) - Math.PI / 2) * 180 / Math.PI;
+  // réseaux du GRA, tels qu'on les nomme en montagne
+  const RESEAU = {SAMB: 'Mont-Blanc', VANOISE: 'Vanoise', DAUPHINE: 'Dauphiné', ARSOE: 'ARSOE', UBAYE: 'Ubaye', MERCANTOUR: 'Mercantour'};
+  const nomGRA = (r) => (r.reseau ? (RESEAU[r.reseau] || r.reseau) + ' · ' : '') + r.nom;
+  const PAYS = {FR: 'France', CH: 'Suisse', IT: 'Italie', AT: 'Autriche'};
+  const FOND = {ign: 'Fond © IGN Plan', swisstopo: 'Fond © swisstopo', opentopomap: 'Fond © OpenTopoMap (CC-BY-SA), données © OpenStreetMap'};
+  let DALLES = [];
+  function majDalles(){
+    if (typeof map === 'undefined') return;
+    const vue = map.getBounds().pad(0.3), net = map.getZoom() >= 12.5;
+    DALLES.forEach(d => {
+      const voir = net && vue.intersects(d.b);
+      if (voir && !d.l) d.l = L.imageOverlay(d.url, d.b, {pane: 'tuiles'}).addTo(map);
+      else if (!voir && d.l) { map.removeLayer(d.l); d.l = null; }
+    });
+  }
+  const pct = (v) => String(Math.round(v * 10) / 10).replace('.', ',') + ' %';
+  const mk = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+  let msgT;
+  const msg = (t, fixe) => { let m = document.querySelector('#carte .geomsg');
+    if (!m) { m = mk('div', 'geomsg'); m.setAttribute('role', 'status'); document.getElementById('carte').append(m); }
+    m.textContent = t; m.hidden = !t; clearTimeout(msgT); if (t && !fixe) msgT = setTimeout(() => { m.hidden = true; }, 5000); };
+
+  const map = L.map('carte', {zoomSnap: 0.25, minZoom: 8, maxZoom: 15, attributionControl: true});
+  map.attributionControl.setPrefix('');
+  map.on('zoomend moveend', majDalles);
+  const LEG = {
+    alerte: [['--tel','Téléphone'], ['--lim','Téléphone, réseau limité'], ['--e','Radio canal E'], ['--gra','Radio GRA'], ['--gra2','Radio GRA possible'], ['--balise','Balise satellite']],
+    mobile: [['--tel','Bon ou très bon'], ['--lim','Limité'], ['--balise','Aucun']],
+    gra: [['--gra','Liaison probable'], ['--gra2','Liaison possible'], ['--balise','Pas de liaison']],
+    e: [['--e','Relais canal E à portée']]
+  };
+  // calques de toutes les zones chargées : fonds dessous, couverture au-dessus (transparente hors de chaque zone)
+  map.createPane('fonds').style.zIndex = 200; map.createPane('tuiles').style.zIndex = 205; map.createPane('couv').style.zIndex = 410; map.createPane('voile').style.zIndex = 420;
+  const GR = {}, DD = {};          // grilles et données décodées, par zone
+  let G = null, Zc = null, charges = [], fonds = [], C = {alerte: [], mobile: [], gra: [], e: []}, voiles = [], bord = null,
+      couche = L.layerGroup(), actif = 'alerte', attr = '';
+  try { actif = localStorage.getItem('calque-alpes') || 'alerte'; } catch (e) {}
+
+  function montrer(c){
+    map.closePopup();
+    actif = LEG[c] ? c : 'alerte';
+    Object.values(C).flat().forEach(l => map.removeLayer(l));
+    C[actif].forEach(l => l.addTo(map));
+    document.querySelectorAll('#calques button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === actif));
+    const lg = document.getElementById('legende'); lg.replaceChildren();
+    LEG[actif].forEach(([v, t]) => { const s = mk('span'); const i = mk('i'); i.style.setProperty('--c', `var(${v})`); s.append(i, t); lg.append(s); });
+    try { localStorage.setItem('calque-alpes', actif); } catch (e) {}
+  }
+  document.querySelectorAll('#calques button').forEach(b => b.onclick = () => montrer(b.dataset.c));
+  document.getElementById('voile').onchange = (e) => voiles.forEach(l => e.target.checked ? l.addTo(map) : map.removeLayer(l));
+  document.getElementById('relais').onchange = (e) => e.target.checked ? couche.addTo(map) : map.removeLayer(couche);
+
+  async function charger(code){
+    if (!GR[code]) GR[code] = await chargerScript(code);
+    return GR[code];
+  }
+  function chargerScript(code){
+    return new Promise((ok, ko) => {
+      const s = document.createElement('script'); s.src = `z/${code}/grille.js`;
+      s.onload = () => { const g = window.GRILLE; window.GRILLE = null; s.remove(); g ? ok(corrE(g)) : ko(new Error('grille')); }; s.onerror = () => { ko(new Error('chargement')); s.remove(); };
+      document.head.append(s);
+    });
+  }
+
+  // le cadre de la carte prend les proportions de la zone choisie, et on ne peut pas dézoomer au-delà de la zone
+  function cadrer(){
+    if (!G) return;
+    const el = document.getElementById('carte');
+    const pts = (Zc && Zc.vrai || []).flat(), b = pts.length
+      ? [[Math.min(...pts.map(p => p[1])), Math.min(...pts.map(p => p[0]))], [Math.max(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0]))]]
+      : bornes(G);
+    const ratio = (iy(b[1][0]) - iy(b[0][0])) / (ix(b[1][1]) - ix(b[0][1]));
+    el.style.height = Math.round(Math.min(Math.max(el.clientWidth * ratio, 360), window.innerHeight * 0.85)) + 'px';
+    map.invalidateSize();
+    map.setMinZoom(0); map.setMaxBounds(null);
+    map.fitBounds(b, {padding: [0, 0], animate: false});
+    map.setMinZoom(map.getZoom());
+    map.setMaxBounds(L.latLngBounds(b).pad(0.25));
+    largeur = el.clientWidth;
+  }
+  let rt, largeur = 0, touche = false;
+  ['mousedown', 'touchstart', 'wheel', 'keydown'].forEach(ev => document.getElementById('carte').addEventListener(ev, () => { touche = true; }, {passive: true}));
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => {
+    const w = document.getElementById('carte').clientWidth;
+    if (touche || w === largeur) { map.invalidateSize({pan: false}); return; }
+    cadrer();
+  }, 150); });
+  const bornes = (g) => [[lat(g.y1 - g.ny * g.pas), lon(g.x0)], [lat(g.y1), lon(g.x0 + g.nx * g.pas)]];
+  let jetonZ = 0;
+  async function afficher(code){
+    const z = Z.find(x => x.code === code) || Z[0]; if (!z) return false;
+    const moiZ = ++jetonZ;
+    if (!GR[z.code]) msg(`Chargement : ${z.nom}…`, true);
+    // la zone choisie et ses voisines ; la zone choisie en dernier pour que son fond passe dessus
+    const codes = [...(z.voisins || []).filter(c => Z.some(x => x.code === c)), z.code];
+    const lues = await Promise.all(codes.map(c => charger(c).then(g => [c, g], () => null)));
+    if (moiZ !== jetonZ) return false;   // une autre zone a été demandée entre-temps
+    const grilles = lues.filter(Boolean);
+    if (!lues[lues.length - 1]) { msg(`Carte « ${z.nom} » indisponible : pas de réseau et zone non téléchargée.`, !Zc); return false; }
+    msg('');
+    document.querySelectorAll('#mini g.z').forEach(g => g.setAttribute('aria-pressed', g.dataset.code === z.code));
+    document.getElementById('titre').textContent = 'Couverture secours · ' + z.nom;
+    document.getElementById('carte').setAttribute('aria-label', 'Carte de couverture secours, ' + z.nom + ' et zones voisines');
+    try { localStorage.setItem('zone-alpes', z.code); } catch (e) {}
+    G = GR[z.code]; Zc = z; charges = grilles.map(([c]) => c);
+    [...fonds, ...Object.values(C).flat(), ...voiles, bord].forEach(l => l && map.removeLayer(l));
+    DALLES.forEach(d => d.l && map.removeLayer(d.l)); DALLES = [];
+    fonds = []; C = {alerte: [], mobile: [], gra: [], e: []}; voiles = [];
+    const sources = new Set(), tout = L.latLngBounds([]);
+    grilles.forEach(([c, g]) => {
+      const F = g.fond, base = `z/${c}/`, bF = [[F.sud, F.ouest], [F.nord, F.est]], bG = bornes(g);
+      fonds.push(L.imageOverlay(base + 'fond.jpg', bF, {pane: 'fonds'}).addTo(map));
+      const f13 = (Z.find(x => x.code === c) || {}).fond13;
+      if (f13) f13.dalles.forEach(([i, j]) => {
+        const X = f13.x0 + i * f13.n, Y = f13.y0 + j * f13.n, s = 2 ** f13.z;
+        const lo = (x) => x / s * 360 - 180, la = (y) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / s))) * 180 / Math.PI;
+        DALLES.push({url: `${base}f13/${i}_${j}.jpg`, b: L.latLngBounds([la(Y + f13.n), lo(X)], [la(Y), lo(X + f13.n)]), l: null});
+      });
+      ['alerte', 'mobile', 'gra', 'e'].forEach(k => C[k].push(L.imageOverlay(`${base}calque_${k}.png`, bG, {className: 'px', pane: 'couv'})));
+      voiles.push(L.imageOverlay(base + 'voile_bas.png', bG, {className: 'px', pane: 'voile'}));
+      tout.extend(bF); sources.add((Z.find(x => x.code === c) || {}).source);
+    });
+    if (document.getElementById('voile').checked) voiles.forEach(l => l.addTo(map));
+    bord = L.layerGroup((z.vrai || []).map(r => L.polygon(r.map(p => [p[1], p[0]]), {fill: false, color: '#17212b', weight: 2, dashArray: '6 5', opacity: .8, interactive: false}))).addTo(map);
+    touche = false; cadrer(); majDalles();
+    if (attr) map.attributionControl.removeAttribution(attr);
+    attr = [...sources].map(x => FOND[x]).filter(Boolean).join(' · ') + ' · Copernicus DEM'; map.attributionControl.addAttribution(attr);
+    montrer(actif);
+    couche.clearLayers();
+    const dans = (r) => tout.contains([r.lat, r.lon]);
+    G.relais_gra.filter(dans).forEach(r => L.marker([r.lat, r.lon], {icon: L.divIcon({className: '', html: '<div class="tri"></div>', iconSize: [14, 12], iconAnchor: [7, 10]})})
+      .bindTooltip(`GRA ${nomGRA(r)} (canal ${r.canal}) · ${r.alt} m` + (r.h_antenne ? ` · antenne ${r.h_antenne} m` : '')).on('click', () => zoneRelais(r, 'g')).addTo(couche));
+    G.relais_e.filter(dans).forEach(r => L.marker([r.lat, r.lon], {icon: L.divIcon({className: '', html: '<div class="rond"' + (r.anfr ? '' : (r.conf === 'haute' || r.conf === 'moyenne') ? ' style="opacity:.8"' : ' style="opacity:.4"') + '></div>', iconSize: [14, 14], iconAnchor: [7, 7]})})
+      .bindTooltip(`Canal E · ${r.nom} · ` + txtE(r)).on('click', () => zoneRelais(r, 'e')).addTo(couche));
+    if (document.getElementById('relais').checked) couche.addTo(map);
+    const voisinsTxt = charges.filter(c => c !== z.code).map(c => (Z.find(x => x.code === c) || {}).nom).join(', ');
+    document.getElementById('voisins').textContent = voisinsTxt ? `Zones voisines affichées autour : ${voisinsTxt}. La zone choisie est entourée d'un pointillé ; les chiffres ci-dessus ne portent que sur elle.` : '';
+    const S = G.stats_1000, st = document.getElementById('stats'); st.replaceChildren();
+    [['tel','--tel','Téléphone'], ['tel_limite','--lim','Téléphone, réseau limité'], ['canal_e','--e','Radio canal E'], ['gra','--gra','Radio GRA'], ['balise','--balise','Balise']].forEach(([k, c, t]) => {
+      const v = k === 'gra' ? (S.gra_probable + S.gra_possible) : S[k];
+      const d = mk('div', 'st'); d.style.setProperty('--c', `var(${c})`); d.append(mk('b', null, pct(v)), mk('span', null, t + ' (au-dessus de 1000 m)')); st.append(d);
+    });
+    document.dispatchEvent(new Event('zone'));
+    return true;
+  }
+
+  // minicarte de sélection
+  const NS = 'http://www.w3.org/2000/svg', svgEl = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const COURT = {FRK27: 'Savoie', FRK28: 'Hte-Savoie', CH012: 'Valais', FRL02: 'Htes-Alpes', ITC16: 'Cuneo', FRL01: 'AHP', ITC20: 'Aoste',
+                 FRL03: 'Alpes-Mar.', FRK24: 'Isère', CH021: 'Berne', AT334: 'Tyrol', ITC11: 'Turin', ITC14: 'VCO', ITH10: 'Bolzano'};
+  (function mini(){
+    const host = document.getElementById('mini'); if (!Z.length) return;
+    // Tyrol et Haut-Adige sont loin à l'est : on les rapproche en encart pour ne pas écraser la minicarte
+    const DX = -1.0, enc = (z) => z.contour.flat().some(p => p[0] > 9.9);
+    Z.forEach(z => { if (z.contour && enc(z)) { z.contour = z.contour.map(r => r.map(p => [p[0] + DX, p[1]])); z.centre = [z.centre[0] + DX, z.centre[1]]; z.encart = true; } });
+    const pts = Z.flatMap(z => (z.contour || []).flat());
+    const lo0 = Math.min(...pts.map(p => p[0])), lo1 = Math.max(...pts.map(p => p[0]));
+    const la0 = Math.min(...pts.map(p => p[1])), la1 = Math.max(...pts.map(p => p[1]));
+    const k = Math.cos((la0 + la1) / 2 * Math.PI / 180), W = 1000, sc = W / ((lo1 - lo0) * k), H = Math.round((la1 - la0) * sc) + 2;
+    const X = (lo) => ((lo - lo0) * k * sc).toFixed(1), Y = (la) => ((la1 - la) * sc + 1).toFixed(1);
+    const svg = svgEl('svg', {viewBox: `-4 -4 ${W + 8} ${H + 8}`, role: 'img'});
+    svg.append(Object.assign(svgEl('title', {}), {textContent: 'Minicarte des zones de couverture'}));
+    const pe = Z.filter(z => z.encart).flatMap(z => z.contour.flat());
+    if (pe.length) {
+      const ex0 = Math.min(...pe.map(p => p[0])), ex1 = Math.max(...pe.map(p => p[0])), ey0 = Math.min(...pe.map(p => p[1])), ey1 = Math.max(...pe.map(p => p[1]));
+      svg.append(svgEl('rect', {x: +X(ex0) - 8, y: +Y(ey1) - 8, width: +X(ex1) - X(ex0) + 16, height: +Y(ey0) - Y(ey1) + 16, rx: 6, fill: 'none', stroke: 'var(--line)', 'stroke-dasharray': '10 8', 'stroke-width': 2}));
+      const tl = svgEl('text', {x: +X(ex0) - 4, y: +Y(ey0) + 36, class: 'pays'}); tl.textContent = 'ENCART DÉCALÉ'; svg.append(tl);
+    }
+    Z.forEach(z => {
+      const g = svgEl('g', {class: 'z', tabindex: '0', role: 'button', 'data-code': z.code, 'aria-pressed': 'false',
+                            'aria-label': `${z.nom}, ${PAYS[z.pays]} : ${z.itineraires} itinéraire${z.itineraires > 1 ? 's' : ''}`});
+      const d = (z.contour || []).map(r => 'M' + r.map(p => X(p[0]) + ',' + Y(p[1])).join('L') + 'Z').join('');
+      g.append(svgEl('path', {d}));
+      const t = svgEl('title', {}); t.textContent = `${z.nom} (${PAYS[z.pays]}) · ${z.itineraires} itinéraire${z.itineraires > 1 ? 's' : ''} · balise ${pct(z.stats_1000.balise)} au-dessus de 1000 m`; g.append(t);
+      const lab = svgEl('text', {x: X(z.centre[0]), y: Y(z.centre[1]), 'text-anchor': 'middle', 'dominant-baseline': 'middle'}); lab.textContent = COURT[z.code] || z.nom; g.append(lab);
+      g.addEventListener('click', () => afficher(z.code));
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); afficher(z.code); } });
+      svg.append(g);
+    });
+    host.append(svg);
+  })();
+  const tb = document.getElementById('tab');
+  Z.slice().sort((a, b) => b.itineraires - a.itineraires).forEach(z => {
+    const S = z.stats_1000, tr = mk('tr'), td = mk('td'), b = mk('button', null, `${z.nom} · ${PAYS[z.pays]}`); b.type = 'button';
+    b.onclick = () => { afficher(z.code); document.getElementById('carte').scrollIntoView({behavior: 'smooth', block: 'center'}); };
+    td.append(b); tr.append(td, mk('td', null, z.itineraires));
+    [S.tel, S.tel_limite, S.canal_e, S.gra_probable + S.gra_possible].forEach(v => tr.append(mk('td', null, pct(v))));
+    tr.append(mk('td', S.balise >= 1 ? 'b' : null, pct(S.balise)));
+    tb.append(tr);
+  });
+  // me localiser
+  (function(){
+    const dedans = (pt, ring) => { let ok = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i], [xj, yj] = ring[j];
+        if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) ok = !ok; }
+      return ok; };
+    let moi = null;
+    const Geo = L.Control.extend({options: {position: 'topleft'}, onAdd(){
+      const div = L.DomUtil.create('div', 'leaflet-bar geoloc'), a = L.DomUtil.create('a', '', div);
+      a.href = '#'; a.title = 'Me localiser'; a.setAttribute('role', 'button'); a.setAttribute('aria-label', 'Me localiser sur la carte');
+      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+      L.DomEvent.disableClickPropagation(div);
+      const zoneDe = (ll) => Z.find(x => (x.vrai || []).some(r => dedans([ll[1], ll[0]], r)));
+      const point = (ll, acc) => {
+        if (moi) moi.forEach(l => map.removeLayer(l));
+        moi = [L.circleMarker(ll, {radius: 7, color: '#fff', weight: 2, fillColor: '#1a73e8', fillOpacity: 1, interactive: false})];
+        if (acc > 20 && acc < 3000) moi.unshift(L.circle(ll, {radius: acc, color: '#1a73e8', weight: 1, fillOpacity: .12, interactive: false}));
+        moi.forEach(l => l.addTo(map));
+      };
+      // coordonnées saisies à la main
+      const aller = async (ll) => {
+        const z = zoneDe(ll);
+        if (!z) { msg('Position hors des zones de la carte.'); return; }
+        if ((!Zc || Zc.code !== z.code) && !await afficher(z.code)) return;
+        touche = true; point(ll, 0);
+        map.setView(ll, Math.max(map.getZoom(), 13.5));
+        map.fire('click', {latlng: L.latLng(ll)});
+      };
+
+      // suivi GPS : le bandeau « ici » donne le moyen d'alerte de la maille où l'on se trouve
+      const ici = document.getElementById('ici'), bIci = document.getElementById('b-ici');
+      let veille = null, centre = false, pos = null, lu = null, occupe = false, horloge = null;
+      const boutons = () => { const on = veille !== null;
+        a.setAttribute('aria-pressed', on && centre); a.classList.toggle('libre', on && !centre);
+        a.title = !on ? 'Me localiser' : centre ? 'Arrêter le suivi' : 'Recentrer sur ma position'; a.setAttribute('aria-label', a.title);
+        bIci.setAttribute('aria-pressed', on); bIci.textContent = on ? (centre ? 'Arrêter le GPS' : 'Recentrer') : 'Ma position'; };
+      const bandeau = () => {
+        ici.hidden = veille === null; if (ici.hidden) return;
+        ici.replaceChildren(); ici.style.removeProperty('--c');
+        if (!pos) { ici.append(mk('b', null, 'Recherche du GPS…'), mk('span', null, 'Sans réseau, le premier point peut prendre une minute, à ciel ouvert.')); return; }
+        const age = Date.now() - pos.t, h = new Date(pos.t).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+        if (lu && lu.v) ici.style.setProperty('--c', `var(${lu.c})`);
+        ici.append(mk('b', null, lu ? lu.v || lu.err : 'Lecture de la carte…'));
+        ici.append(mk('span', null, [lu && lu.alt > -1 && lu.v ? `${lu.alt} m` : '', lu && lu.nom, `GPS à ${Math.round(pos.acc)} m près`, h].filter(Boolean).join(' · ')));
+        if (age > 60000) ici.append(mk('span', 'alerte', `Position ancienne : il y a ${Math.round(age / 60000)} min.`));
+        else if (pos.acc > 250) ici.append(mk('span', 'alerte', 'Position trop imprécise pour une maille de 250 m.'));
+      };
+      const suivre = async () => {
+        if (occupe) return;
+        occupe = true;
+        try {
+          for (let vu = null; veille !== null && pos && vu !== pos;) {
+            const p = vu = pos, z = zoneDe(p.ll), nouvelle = !moi || !lu;
+            let res;
+            if (!z) res = {err: 'Hors des zones de la carte'};
+            else {
+              const la = (Zc && Zc.code === z.code) || (!centre && charges.includes(z.code)) || await afficher(z.code);
+              res = la ? await verdict(L.latLng(p.ll)) || {err: 'Hors des zones calculées'} : {err: `Carte « ${z.nom} » non téléchargée`};
+              if (veille === null) break;
+              if (la) { touche = true; point(p.ll, p.acc); if (centre) map.setView(p.ll, nouvelle ? Math.max(map.getZoom(), 13.5) : map.getZoom()); }
+            }
+            lu = res; bandeau();
+          }
+        } catch (e) { lu = {err: 'Détail indisponible dans ce navigateur'}; bandeau(); }
+        finally { occupe = false; }
+      };
+      const arreter = () => { if (veille !== null) navigator.geolocation.clearWatch(veille); clearInterval(horloge);
+        veille = null; pos = lu = null; if (moi) moi.forEach(l => map.removeLayer(l)); moi = null; boutons(); bandeau(); };
+      const demarrer = () => {
+        if (!navigator.geolocation) { saisie('Ce navigateur ne donne pas la position : coller ses coordonnées ou un lien Google Maps / Plans.'); return; }
+        centre = true; if (moi) { moi.forEach(l => map.removeLayer(l)); moi = null; }
+        veille = navigator.geolocation.watchPosition((p) => {
+          pos = {ll: [p.coords.latitude, p.coords.longitude], acc: p.coords.accuracy || 0, t: p.timestamp}; suivre();
+        }, (err) => {
+          if (err.code === 1) { arreter(); saisie('Position refusée : autoriser la localisation pour ce site dans les réglages, ou coller ses coordonnées.'); }
+          else if (!pos) { msg('Pas encore de position GPS, la recherche continue.'); }
+        }, {enableHighAccuracy: true, timeout: 60000, maximumAge: 0});
+        horloge = setInterval(bandeau, 10000); boutons(); bandeau();
+      };
+      const basculer = () => { if (veille === null) demarrer();
+        else if (!centre) { centre = true; boutons(); if (pos) map.setView(pos.ll, map.getZoom()); suivre(); }
+        else arreter(); };
+      map.on('dragstart', () => { if (veille !== null && centre) { centre = false; boutons(); } });
+      bIci.onclick = basculer;
+      ici.onclick = () => { if (!pos || !lu || !lu.v) return;
+        document.getElementById('carte').scrollIntoView({block: 'center'});
+        map.setView(pos.ll, Math.max(map.getZoom(), 13.5)); map.fire('click', {latlng: L.latLng(pos.ll)}); };
+      const lireCoord = (s) => {
+        s = (s || '').trim(); try { s = decodeURIComponent(s); } catch (e) {}
+        if (/goo\.gl|maps\.app|apple\.co/.test(s) && !/\d+\.\d+/.test(s)) return 'court';
+        let m = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || s.match(/[?&](?:ll|q|query|sll|daddr|destination|center)=(-?\d+\.\d+)[,\s]+(-?\d+\.\d+)/);
+        let n = m ? [parseFloat(m[1]), parseFloat(m[2])] : null;
+        if (!n && s.includes('°')) {
+          const r = [...s.matchAll(/(\d{1,3}(?:[.,]\d+)?)\s*°\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*['′’]\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*(?:["″”]|'')?)?)?\s*([NSEWO])?/gi)];
+          if (r.length >= 2) n = r.slice(0, 2).map(x => { const f = (v) => parseFloat((v || '0').replace(',', '.'));
+            const v = f(x[1]) + f(x[2]) / 60 + f(x[3]) / 3600; return /[SWO]/i.test(x[4] || '') ? -v : v; });
+        }
+        if (!n) { const r = s.match(/-?\d{1,3}(?:[.,]\d+)?/g) || []; if (r.length >= 2) n = r.slice(0, 2).map(v => parseFloat(v.replace(',', '.'))); }
+        if (!n || Math.abs(n[0]) > 90 || Math.abs(n[1]) > 180) return null;
+        if (n[0] < 30 && n[1] > 30) n = [n[1], n[0]];   // longitude, latitude collées à l'envers
+        return n;
+      };
+      // saisie manuelle quand la page n'a pas accès au GPS
+      const saisie = (texte) => {
+        let f = document.querySelector('#carte .geosaisie');
+        if (!f) {
+          f = mk('form', 'geosaisie');
+          const i = mk('input'); i.type = 'text'; i.autocomplete = 'off'; i.placeholder = 'coordonnées ou lien Google Maps / Plans'; i.setAttribute('aria-label', 'Latitude, longitude');
+          const ok = mk('button', null, 'Aller'); ok.type = 'submit';
+          const x = mk('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Fermer'); x.onclick = () => { f.hidden = true; };
+          f.append(mk('div', 'geot'), i, ok, x);
+          L.DomEvent.disableClickPropagation(f); L.DomEvent.disableScrollPropagation(f);
+          f.onsubmit = (e) => { e.preventDefault();
+            const ll = lireCoord(i.value);
+            if (ll === 'court') { msg('Lien court illisible : ouvrir le lien, puis copier les coordonnées.'); return; }
+            if (!ll) { msg('Coordonnées non reconnues : par ex. 45.905, 6.420 ou 45°54′18″N 6°25′12″E.'); return; }
+            const n = ll;
+            f.hidden = true; aller([n[0], n[1]]); };
+          document.getElementById('carte').append(f);
+        }
+        f.querySelector('.geot').textContent = texte; f.hidden = false; f.querySelector('input').focus();
+      };
+      L.DomEvent.on(a, 'click', (e) => { L.DomEvent.preventDefault(e); basculer(); });
+      return div; }});
+    new Geo().addTo(map);
+  })();
+  // cartes hors-ligne
+  (function(){
+    const H = window.HORSLIGNE, ul = document.getElementById('hl-liste'), titre = document.getElementById('hl-titre'), aide = document.getElementById('hl-aide');
+    if (!H || !H.possible) { titre.textContent = 'Hors-ligne indisponible'; aide.textContent = 'Ce navigateur ne permet pas de garder les cartes.'; return; }
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios && !navigator.standalone) aide.textContent = 'Sur iPhone, installer d\'abord : Partager, puis « Sur l\'écran d\'accueil ». Télécharger ensuite les zones depuis l\'icône : les cartes prises dans Safari n\'y sont pas reprises.';
+    let erreur = {};
+    const mo = (o) => (o / 1e6).toFixed(0) + ' Mo';
+    const lancer = async (code) => { erreur = {}; try { await H.telecharger(code); } catch (e) { erreur[code] = 'Interrompu : ' + e.message + '.'; rendre(); } };
+    const ETAT = {absente: ['', 'Télécharger'], partielle: ['Téléchargement incomplet', 'Reprendre'], perimee: ['Nouvelle version disponible', 'Mettre à jour'], prete: ['✓ Disponible hors-ligne', '']};
+    let barre = null;
+    function rendre(){
+      // pendant un téléchargement, ne bouger que la barre : un bouton recréé sous le doigt perdrait l'appui
+      if (H.encours && barre && barre.code === H.encours.code) {
+        barre.p.value = H.encours.fait; titre.textContent = `Téléchargement : ${Math.floor(H.encours.fait / H.encours.total * 100)} %`; return; }
+      barre = null;
+      const pretes = Z.filter(z => ['prete', 'perimee'].includes(H.statut(z.code))).length, ec = H.encours;
+      titre.textContent = ec ? `Téléchargement : ${Math.floor(ec.fait / ec.total * 100)} %` : 'Cartes hors-ligne' + (pretes ? ` : ${pretes} zone${pretes > 1 ? 's' : ''}` : '');
+      const foyer = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.hl : null;
+      ul.replaceChildren(...Z.slice().sort((a, b) => (b === Zc) - (a === Zc) || b.itineraires - a.itineraires).map(z => {
+        const st = H.statut(z.code), li = mk('li'), d = mk('div'), t = H.total(z.code), moi = ec && ec.code === z.code;
+        const [txt, act] = ETAT[st];
+        d.append(z.nom, mk('small', st === 'prete' ? 'ok' : null, erreur[z.code] || (t ? [moi ? 'Téléchargement…' : txt, mo(t)].filter(Boolean).join(' · ') : 'Pas encore disponible')));
+        li.append(d);
+        const bouton = (lib, cls, f, off) => { const b = mk('button', cls, lib); b.type = 'button'; b.dataset.hl = z.code + lib; b.disabled = !!off; b.setAttribute('aria-label', `${lib} : ${z.nom}`); b.onclick = f; li.append(b); };
+        if (moi) { bouton('Arrêter', '', H.arreter); const p = mk('progress'); p.max = ec.total; p.value = ec.fait; li.append(p); barre = {code: z.code, p}; }
+        else { if (act && t) bouton(act, 'p', () => lancer(z.code), ec);
+          if (st !== 'absente') bouton('Supprimer', '', () => H.supprimer(z.code), ec); }
+        return li;
+      }));
+      if (foyer) { const b = [...ul.querySelectorAll('button')].find(x => x.dataset.hl === foyer); if (b) b.focus(); }
+    }
+    H.suivre(rendre); H.pret.then(rendre); document.addEventListener('zone', rendre); rendre();
+  })();
+
+  (async function(){
+    let init = 'FRK28'; try { init = localStorage.getItem('zone-alpes') || 'FRK28'; } catch (e) {}
+    if (!Z.some(z => z.code === init)) init = (Z[0] || {}).code;
+    if (await afficher(init) || Zc) return;
+    // sans réseau : ouvrir une zone déjà téléchargée
+    const H = window.HORSLIGNE; if (!H) return;
+    await H.pret;
+    const z = Z.find(x => ['prete', 'perimee'].includes(H.statut(x.code)));
+    if (z && !Zc) afficher(z.code); else if (!Zc) msg('Aucune carte téléchargée : se connecter une première fois.', true);
+  })();
+
+  // détail au clic
+  async function donnees(code){
+    if (DD[code]) return DD[code];
+    const G = GR[code];
+    const bin = Uint8Array.from(atob(G.b64), c => c.charCodeAt(0));
+    const buf = new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const n = G.nx * G.ny;
+    const D = {tel: buf.subarray(0, n), perte: buf.subarray(n, 2 * n), relais: buf.subarray(2 * n, 3 * n), e: buf.subarray(3 * n, 4 * n),
+         ep: buf.subarray(4 * n, 5 * n), er: buf.subarray(5 * n, 6 * n), alt: new Int16Array(buf.buffer.slice(6 * n, 8 * n)), suite: []};
+    // relais suivants (2e, 3e…) : perte GRA, relais GRA, perte canal E, relais canal E
+    for (let r = 1; r < (G.rangs || 1); r++) {
+      const o = 8 * n + (r - 1) * 4 * n;
+      D.suite.push({p: buf.subarray(o, o + n), r: buf.subarray(o + n, o + 2 * n), ep: buf.subarray(o + 2 * n, o + 3 * n), er: buf.subarray(o + 3 * n, o + 4 * n)});
+    }
+    return (DD[code] = D);
+  }
+  const TEL = ['aucun', 'limité', 'bon', 'très bon'];
+  const etat = (G, x) => x <= G.perte_max - G.marge_probable ? 'probable' : x <= G.perte_max ? 'possible' : 'non';
+  // moyen d'alerte de la maille (zone choisie ou voisine) qui contient le point ; null hors des zones
+  async function verdict(ll){
+    let G = null, d = null, k = -1, t = 255, zc = null;
+    for (const c of [Zc.code, ...charges.filter(x => x !== Zc.code)]) {
+      const g = GR[c], j = Math.floor((ix(ll.lng) - g.x0) / g.pas), i = Math.floor((g.y1 - iy(ll.lat)) / g.pas);
+      if (i < 0 || j < 0 || i >= g.ny || j >= g.nx) continue;
+      const dd = await donnees(c), kk = i * g.nx + j;
+      if (dd.tel[kk] !== 255) { G = g; d = dd; k = kk; t = dd.tel[kk]; zc = c; break; }
+    }
+    if (!G) return null;
+    const p = d.perte[k], ri = d.relais[k], ek = d.e[k], ep = d.ep[k], er = d.er[k], alt = d.alt[k];
+    const eOk = ep <= G.perte_max || ek <= PORTEE_E;
+    const gra = etat(G, p);
+    let v, c;
+    if (t >= 2) { v = 'Téléphone'; c = '--tel'; } else if (t === 1) { v = 'Téléphone, réseau limité'; c = '--lim'; }
+    else if (eOk) { v = 'Radio canal E'; c = '--e'; }
+    else if (gra === 'probable') { v = 'Radio GRA'; c = '--gra'; } else if (gra === 'possible') { v = 'Radio GRA (liaison possible)'; c = '--gra2'; }
+    else { v = 'Balise satellite'; c = '--balise'; }
+    return {G, d, k, t, zc, p, ri, ep, er, alt, v, c, nom: (Z.find(x => x.code === zc) || {}).nom || zc};
+  }
+  map.on('click', async (ev) => {
+    if (!Zc) return;
+    let m; try { m = await verdict(ev.latlng); } catch (e) { L.popup().setLatLng(ev.latlng).setContent('Détail indisponible dans ce navigateur.').openOn(map); return; }
+    if (!m) { L.popup().setLatLng(ev.latlng).setContent('Hors des zones calculées.').openOn(map); return; }
+    const {G, d, k, t, p, ri, ep, er, alt, v, c} = m;
+    const box = mk('div', 'pop'), pill = mk('span', 'v', v); pill.style.setProperty('--c', `var(${c})`); box.append(pill);
+    const dl = mk('dl'); const ligne = (a, b, cl) => dl.append(mk('dt', cl, a), mk('dd', cl, b));
+    const petit = window.innerWidth <= 600;
+    ligne('Zone', m.nom);
+    ligne('Position', `${ev.latlng.lat.toFixed(4)}, ${ev.latlng.lng.toFixed(4)}`, 'pos');
+    ligne('Altitude', alt > -1 ? `${alt} m` : '—');
+    ligne(petit ? 'Mobile' : 'Réseau mobile', TEL[t] ?? '—');
+    box.append(dl);
+    // relais qui passent, dans l'ordre de préférence : canal E puis GRA ; dans chaque réseau, le moins affaibli d'abord
+    const eL = [[ep, er], ...d.suite.map(x => [x.ep[k], x.er[k]])].filter(([pp, ii]) => ii !== 255 && pp <= G.perte_max)
+      .map(([pp, ii]) => ({res: 'Canal E', key: 'e' + G.relais_e[ii].lat + ',' + G.relais_e[ii].lon, nom: G.relais_e[ii].nom, txt: `${pp} dB · ${etat(G, pp)}`, cls: '--e'}));
+    const [la0, lo0] = [ev.latlng.lat, ev.latlng.lng], km = (r) => Math.hypot((r.lat - la0) * 111.2, (r.lon - lo0) * 111.2 * Math.cos(la0 * Math.PI / 180));
+    const eA = G.relais_e.filter(r => !r.anfr).map(r => [r, km(r)]).filter(([, x]) => x <= PORTEE_E).sort((a, b) => a[1] - b[1]).slice(0, 3)
+      .map(([r, x]) => ({res: 'Canal E', key: 'e' + r.lat + ',' + r.lon, cercle: [r.lat, r.lon], nom: r.nom, txt: `à ${x.toFixed(0)} km · ` + txtE(r), cls: '--e'}));
+    const gL = [[p, ri], ...d.suite.map(x => [x.p[k], x.r[k]])].filter(([pp, ii]) => ii !== 255 && pp <= G.perte_max)
+      .map(([pp, ii]) => ({res: 'GRA', key: 'g' + G.relais_gra[ii].lat + ',' + G.relais_gra[ii].lon, nom: nomGRA(G.relais_gra[ii]), canal: G.relais_gra[ii].canal, txt: `${pp} dB · ${etat(G, pp)}`, cls: pp <= G.perte_max - G.marge_probable ? '--gra' : '--gra2'}));
+    const liste = [...eL, ...eA, ...gL];
+    const h = mk('div', 'rl-t', liste.length ? (petit ? 'Relais radio' : 'Relais radio, par ordre de préférence') : 'Aucun relais radio ne passe ici'); box.append(h);
+    const zr = document.getElementById('zrel').checked, sel = [];
+    if (liste.length) {
+      const ol = mk('ol', 'rl'), nmax = petit ? 3 : liste.length;
+      liste.slice(0, nmax).forEach(x => {
+        const li = mk('li');
+        if (zr) { let s = sel.find(y => y.key === x.key); if (!s) sel.push(s = {key: x.key, cercle: x.cercle, col: PAL[sel.length % PAL.length]});
+          const sw = mk('span', 'sw'); sw.style.setProperty('--s', s.col); sw.title = 'Couleur de sa zone sur la carte'; li.append(sw); }
+        const tag = mk('span', 'rtag', x.res); tag.style.setProperty('--c', `var(${x.cls})`);
+        li.append(tag, ' ', mk('b', null, x.nom));
+        if (x.canal) li.append(mk('span', null, ` · canal ${x.canal}`));
+        li.append(mk('div', 'rl-d', x.txt)); ol.append(li);
+      });
+      box.append(ol);
+      if (liste.length > nmax) box.append(mk('div', 'rl-d', `+ ${liste.length - nmax} autre${liste.length - nmax > 1 ? 's' : ''}`));
+      if (t >= 1) box.append(mk('div', 'rl-d', petit ? 'Le téléphone passe : radio en secours.' : 'Le téléphone passe : la radio ne sert qu\'en secours.'));
+    }
+    L.popup(petit ? {maxWidth: Math.min(260, window.innerWidth - 40), minWidth: 160, maxHeight: Math.round(window.innerHeight * 0.4), autoPanPadding: [8, 8]} : {maxWidth: 340})
+      .setLatLng(ev.latlng).setContent(box).openOn(map);
+    if (sel.length) { if (!petit) box.append(mk('div', 'rl-d', 'Carte : zone de chaque relais dans sa couleur (pâle : liaison possible).')); dessinerCouv(sel); }
+  });
+
+  // zones couvertes par les relais du point cliqué, une couleur par relais
+  const PAL = ['#e8590c', '#1c7ed6', '#2b8a3e', '#c2255c', '#7048e8', '#0c8599', '#e67700', '#5c940d'];
+  let couvPt = null, jeton = 0;
+  function effacerCouv(){
+    jeton++;
+    if (!couvPt) return;
+    couvPt.forEach(l => map.removeLayer(l)); couvPt = null;
+    C[actif].forEach(l => l.addTo(map));
+  }
+  map.on('popupclose', effacerCouv);
+  // clic sur un relais : sa zone de couverture
+  function zoneRelais(r, t){
+    const col = t === 'g' ? '#e8590c' : '#c2255c', approx = t === 'e' && !r.anfr;
+    const box = mk('div', 'pop'), pill = mk('span', 'v', t === 'g' ? 'Relais GRA' : 'Relais canal E'); pill.style.setProperty('--c', col); box.append(pill);
+    box.append(mk('div', 'rl-t', t === 'g' ? `${nomGRA(r)} · canal ${r.canal}` : r.nom));
+    const sw = mk('span', 'sw'); sw.style.setProperty('--s', col);
+    const lg = mk('div', 'rl-d'); lg.append(sw, approx ? `Position approchée : cercle de ${PORTEE_E} km, relief non calculé.` : 'Zone couverte (pâle : liaison possible).');
+    box.append(lg);
+    L.popup({maxWidth: 260, autoPanPadding: [8, 8]}).setLatLng([r.lat, r.lon]).setContent(box).openOn(map);
+    dessinerCouv([{key: t + r.lat + ',' + r.lon, col, cercle: approx ? [r.lat, r.lon] : null}]);
+  }
+  async function dessinerCouv(sel){
+    effacerCouv(); const moiJ = jeton, lays = [];
+    const rgb = sel.map(x => [1, 3, 5].map(i => parseInt(x.col.slice(i, i + 2), 16)));
+    for (const c of charges) {
+      const g = GR[c]; let d; try { d = await donnees(c); } catch (e) { continue; }
+      if (moiJ !== jeton) return;
+      const idx = (arr, t) => { const m = new Map(); arr.forEach((r, i) => { const s = sel.findIndex(x => x.key === t + r.lat + ',' + r.lon); if (s >= 0) m.set(i, s); }); return m; };
+      const mg = idx(g.relais_gra || [], 'g'), me = idx(g.relais_e || [], 'e');
+      if (!mg.size && !me.size) continue;
+      const n = g.nx * g.ny, cv = document.createElement('canvas'); cv.width = g.nx; cv.height = g.ny;
+      const cx = cv.getContext('2d'), img = cx.createImageData(g.nx, g.ny), px = img.data;
+      const rangs = [{p: d.perte, r: d.relais, ep: d.ep, er: d.er}, ...d.suite], pm = g.perte_max, pp = g.perte_max - g.marge_probable;
+      for (let k = 0; k < n; k++) {
+        if (d.tel[k] === 255) continue;
+        let best = 256, s = -1;
+        for (const R of rangs) {
+          let i = R.r[k]; if (i !== 255 && R.p[k] <= pm && R.p[k] < best && mg.has(i)) { best = R.p[k]; s = mg.get(i); }
+          i = R.er[k]; if (i !== 255 && R.ep[k] <= pm && R.ep[k] < best && me.has(i)) { best = R.ep[k]; s = me.get(i); }
+        }
+        if (s < 0) continue;
+        const o = 4 * k, col = rgb[s]; px[o] = col[0]; px[o + 1] = col[1]; px[o + 2] = col[2]; px[o + 3] = best <= pp ? 200 : 95;
+      }
+      cx.putImageData(img, 0, 0);
+      lays.push(L.imageOverlay(cv.toDataURL(), bornes(g), {className: 'px', pane: 'couv', interactive: false}));
+    }
+    sel.filter(x => x.cercle).forEach(x => lays.push(L.circle(x.cercle, {radius: PORTEE_E * 1000, color: x.col, weight: 2, dashArray: '5 4', fillColor: x.col, fillOpacity: .15, interactive: false})));
+    if (moiJ !== jeton) return;
+    C[actif].forEach(l => map.removeLayer(l));
+    couvPt = lays; lays.forEach(l => l.addTo(map));
+  }
+})();
+</script>
+</body>
+</html>
